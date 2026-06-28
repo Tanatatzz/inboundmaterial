@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจัดการวัตถุดิบขาเข้า | Inbound Material Management</title>
+  <meta name="description" content="ระบบจัดการวัตถุดิบขาเข้าครบวงจร ตั้งแต่การรับเอกสาร OCR, การบันทึกข้อมูล ไปจนถึงการจัดเก็บเข้าพื้นที่คลังสินค้า" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- QR Code Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- ==================== TOPBAR ==================== -->
+<header class="topbar">
+  <a class="topbar-logo" href="#" onclick="showPage('home'); return false;">
+    <div class="logo-icon">📦</div>
+    <span>IMS — คลังสินค้า</span>
+  </a>
+  <div class="topbar-divider"></div>
+  <nav class="topbar-nav">
+    <button class="nav-btn active" id="nav-home" onclick="showPage('home')">
+      🏠 ภาพรวม
+    </button>
+    <button class="nav-btn" id="nav-phase1" onclick="showPage('phase1')">
+      📱 <span>ขั้นตอนที่ 1</span> <span class="badge">OCR + AI</span>
+    </button>
+    <button class="nav-btn" id="nav-phase2" onclick="showPage('phase2')">
+      🖨️ <span>ขั้นตอนที่ 2</span> <span class="badge">Label</span>
+    </button>
+    <button class="nav-btn" id="nav-phase3" onclick="showPage('phase3')">
+      📍 <span>ขั้นตอนที่ 3</span> <span class="badge">Putaway</span>
+    </button>
+    <button class="nav-btn" id="nav-arch" onclick="showPage('arch')">
+      🛠️ Tech Stack
+    </button>
+  </nav>
+  <div class="topbar-right">
+    <div class="status-dot"></div>
+    <span class="status-text">ระบบออนไลน์</span>
+  </div>
+</header>
+
+<!-- ==================== MAIN ==================== -->
+<main class="main-content">
+
+  <!-- ===== HOME PAGE ===== -->
+  <div id="page-home" class="page active">
+    <div class="hero-section">
+      <div class="hero-eyebrow">🏭 Warehouse Management System</div>
+      <h1 class="hero-title">ระบบจัดการวัตถุดิบขาเข้า<br/>ครบวงจร 3 ขั้นตอน</h1>
+      <p class="hero-sub">
+        เปลี่ยนกระบวนการรับสินค้าแบบดั้งเดิมให้เป็นดิจิทัล ตั้งแต่การถ่ายรูปเอกสาร
+        ผ่าน LINE ไปจนถึงการติดตามตำแหน่งสินค้าแบบ Real-time ในคลัง
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:48px;">
+        <button class="btn btn-primary" onclick="showPage('phase1')">🚀 เริ่มสาธิตระบบ</button>
+        <button class="btn btn-ghost" onclick="showPage('arch')">🛠️ ดู Tech Stack</button>
+      </div>
+    </div>
+
+    <!-- Phase Cards -->
+    <div class="phase-cards-grid container" style="padding-top:0;">
+      <div class="phase-card" style="--accent: #4FC3F7" onclick="showPage('phase1')">
+        <span class="phase-card-icon">📱</span>
+        <div class="phase-card-num">ขั้นตอนที่ 1</div>
+        <div class="phase-card-title">การรับเข้าและสกัดข้อมูล</div>
+        <div class="phase-card-desc">ส่งรูปผ่าน LINE → OCR อ่านตัวหนังสือ → Gemini จัดระเบียบข้อมูล → พนักงานยืนยัน</div>
+        <div class="phase-card-steps">
+          <div class="phase-card-step">ถ่ายรูปส่ง LINE OA</div>
+          <div class="phase-card-step">Google Vision API (OCR)</div>
+          <div class="phase-card-step">Gemini API จัดโครงสร้างข้อมูล</div>
+          <div class="phase-card-step">Flex Message ยืนยัน/แก้ไข</div>
+        </div>
+      </div>
+      <div class="phase-card" style="--accent: #66BB6A" onclick="showPage('phase2')">
+        <span class="phase-card-icon">🖨️</span>
+        <div class="phase-card-num">ขั้นตอนที่ 2</div>
+        <div class="phase-card-title">บันทึกและสร้าง Label</div>
+        <div class="phase-card-desc">บันทึกลง Google Sheets → สร้าง Lot ID → สร้าง QR Code → พิมพ์ Thermal Label</div>
+        <div class="phase-card-steps">
+          <div class="phase-card-step">บันทึก Google Sheets Database</div>
+          <div class="phase-card-step">สร้าง Lot ID อัตโนมัติ</div>
+          <div class="phase-card-step">สร้าง QR Code + Label PDF</div>
+          <div class="phase-card-step">ปริ้น Thermal Printer</div>
+        </div>
+      </div>
+      <div class="phase-card" style="--accent: #FFB74D" onclick="showPage('phase3')">
+        <span class="phase-card-icon">📍</span>
+        <div class="phase-card-num">ขั้นตอนที่ 3</div>
+        <div class="phase-card-title">จัดเก็บเข้าพื้นที่ (Putaway)</div>
+        <div class="phase-card-desc">สแกน QR สินค้า → สแกน QR ชั้นวาง → ระบบบันทึก Location แบบ Real-time</div>
+        <div class="phase-card-steps">
+          <div class="phase-card-step">Double Scan — สินค้า + ชั้นวาง</div>
+          <div class="phase-card-step">แผนผังคลังแบบ Interactive</div>
+          <div class="phase-card-step">บันทึก Location Real-time</div>
+          <div class="phase-card-step">ติดตามสต็อกแม่นยำ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="container" style="padding-top:0;">
+      <div class="grid-auto" style="margin-bottom:28px;">
+        <div class="stat-card">
+          <div class="stat-icon icon-blue">📦</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-today">12</div>
+            <div class="stat-label">รับเข้าวันนี้ (Lot)</div>
+            <div class="stat-change stat-up">↑ +3 จากเมื่อวาน</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-green">✅</div>
+          <div class="stat-info">
+            <div class="stat-value">98.5%</div>
+            <div class="stat-label">ความแม่นยำ OCR</div>
+            <div class="stat-change stat-up">↑ ดีขึ้น 0.3%</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-amber">⏱️</div>
+          <div class="stat-info">
+            <div class="stat-value">2.4<span style="font-size:0.9rem;font-weight:400"> นาที</span></div>
+            <div class="stat-label">เวลารับเข้าเฉลี่ย/Lot</div>
+            <div class="stat-change stat-up">↓ ลด 1.6 นาที/lot</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-purple">📍</div>
+          <div class="stat-info">
+            <div class="stat-value">847</div>
+            <div class="stat-label">Lot ในคลังปัจจุบัน</div>
+            <div class="stat-change stat-up">↑ +12 วันนี้</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Feed + Flow -->
+      <div class="grid-2" style="gap:24px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><div class="card-icon icon-blue">⚡</div>กิจกรรมล่าสุด</div>
+            <div class="status-dot"></div>
+          </div>
+          <div class="activity-feed" id="activity-feed"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><div class="card-icon icon-amber">🔄</div>ผังกระบวนการทำงาน</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="arch-node" style="width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 14px;">
+              <span style="font-size:1.2rem;">📱</span>
+              <div><div class="arch-node-label">พนักงานถ่ายรูปส่ง LINE OA</div><div class="arch-node-sub">Delivery Note / ใบเสร็จ</div></div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="arch-node" style="width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 14px;">
+              <span style="font-size:1.2rem;">⚙️</span>
+              <div><div class="arch-node-label">Google Apps Script + Cloud Vision (OCR)</div><div class="arch-node-sub">อ่านข้อความจากรูป</div></div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="arch-node" style="width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 14px;">
+              <span style="font-size:1.2rem;">🤖</span>
+              <div><div class="arch-node-label">Gemini API — จัดระเบียบข้อมูล</div><div class="arch-node-sub">แปลงเป็น Structured Data</div></div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="arch-node" style="width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 14px;">
+              <span style="font-size:1.2rem;">🗄️</span>
+              <div><div class="arch-node-label">บันทึก Google Sheets + สร้าง Label</div><div class="arch-node-sub">Lot ID + QR Code + PDF</div></div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="arch-node" style="width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 14px;">
+              <span style="font-size:1.2rem;">📍</span>
+              <div><div class="arch-node-label">สแกน Putaway → บันทึก Location</div><div class="arch-node-sub">Real-time Inventory Tracking</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 1 PAGE ===== -->
+  <div id="page-phase1" class="page">
+    <div class="container">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-badge badge-blue">📱 ขั้นตอนที่ 1</div>
+          <h1 class="page-title">การรับเข้าและสกัดข้อมูล</h1>
+          <p class="page-subtitle">จำลองกระบวนการตั้งแต่พนักงานถ่ายรูปใบส่งของผ่าน LINE จนถึงการยืนยันข้อมูล</p>
+        </div>
+        <button class="btn btn-primary" onclick="Phase1.reset(); Phase1.start()">▶ เริ่มสาธิตใหม่</button>
+      </div>
+
+      <!-- Steps indicator -->
+      <div class="steps-row" id="p1-steps">
+        <div class="step-item active" data-step="0"><div class="step-number">1</div>ถ่ายรูปส่ง LINE</div>
+        <div class="step-item" data-step="1"><div class="step-number">2</div>OCR อ่านข้อความ</div>
+        <div class="step-item" data-step="2"><div class="step-number">3</div>Gemini จัดข้อมูล</div>
+        <div class="step-item" data-step="3"><div class="step-number">4</div>ยืนยัน / แก้ไข</div>
+      </div>
+
+      <div class="grid-2" style="gap:24px;align-items:start;">
+        <!-- LINE Chat Simulator -->
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary);">💬 LINE OA — คลังสินค้า</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);">จำลองการสนทนา</div>
+          </div>
+          <div class="line-chat-wrapper">
+            <div class="line-header">
+              <div class="line-avatar">🏭</div>
+              <div class="line-header-info">
+                <div class="line-oa-name">คลังสินค้า WH-A</div>
+                <div class="line-oa-sub">Official Account • ออนไลน์</div>
+              </div>
+            </div>
+            <div class="line-chat-body" id="line-chat-body"></div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <button class="btn btn-ghost" style="flex:1;font-size:0.8rem;" onclick="Phase1.nextStep()" id="p1-next-btn">
+              ▶ ขั้นตอนถัดไป
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Panel: OCR + Gemini Output -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- OCR Panel -->
+          <div class="card" id="ocr-panel" style="opacity:0.3;transition:opacity 0.5s;">
+            <div class="card-header">
+              <div class="card-title"><div class="card-icon icon-blue">👁️</div>Google Cloud Vision — ผลการอ่าน OCR</div>
+              <div id="ocr-status" style="font-size:0.75rem;color:var(--text-muted);">รอรับรูปภาพ...</div>
+            </div>
+            <div class="code-block" id="ocr-output" style="min-height:100px;">
+<span style="color:var(--text-muted);">// ยังไม่มีข้อมูล — รอการส่งรูปจาก LINE</span>
+            </div>
+          </div>
+
+          <!-- Gemini Panel -->
+          <div class="card" id="gemini-panel" style="opacity:0.3;transition:opacity 0.5s;">
+            <div class="card-header">
+              <div class="card-title"><div class="card-icon icon-purple">🤖</div>Gemini API — ข้อมูลที่จัดระเบียบแล้ว</div>
+              <div id="gemini-status" style="font-size:0.75rem;color:var(--text-muted);">รอผลจาก OCR...</div>
+            </div>
+            <div class="code-block" id="gemini-output" style="min-height:100px;">
+<span style="color:var(--text-muted);">// Gemini จะแปลงข้อความดิบให้เป็น JSON ที่มีโครงสร้าง</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 2 PAGE ===== -->
+  <div id="page-phase2" class="page">
+    <div class="container">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-badge badge-green">🖨️ ขั้นตอนที่ 2</div>
+          <h1 class="page-title">บันทึกฐานข้อมูลและสร้าง Label</h1>
+          <p class="page-subtitle">บันทึกข้อมูลลง Google Sheets สร้าง Lot ID, QR Code และพิมพ์ Label วัตถุดิบ</p>
+        </div>
+        <button class="btn btn-success" onclick="Phase2.generateNew()">✨ สร้าง Lot ใหม่</button>
+      </div>
+
+      <div class="grid-2" style="gap:24px;align-items:start;">
+        <!-- Left: Google Sheets + Lot Info -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- Lot ID Generator -->
+          <div class="card card-glow-green">
+            <div class="card-header">
+              <div class="card-title"><div class="card-icon icon-green">🔢</div>Lot ID ที่สร้างขึ้นอัตโนมัติ</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;padding:12px;background:rgba(0,0,0,0.3);border-radius:var(--radius-md);margin-bottom:14px;">
+              <div style="font-family:var(--font-mono);font-size:1.5rem;font-weight:700;color:var(--green);letter-spacing:2px;" id="p2-lot-id">—</div>
+              <button class="btn btn-ghost" style="margin-left:auto;font-size:0.78rem;" onclick="Phase2.copyLotId()">📋 คัดลอก</button>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div style="background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);padding:10px;">
+                <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:3px;">คำนำหน้า</div>
+                <div style="font-family:var(--font-mono);font-size:0.9rem;color:var(--blue);">LOT</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);padding:10px;">
+                <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:3px;">วันที่รับเข้า</div>
+                <div style="font-family:var(--font-mono);font-size:0.9rem;color:var(--amber);" id="p2-lot-date">—</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);padding:10px;">
+                <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:3px;">ลำดับวันนี้</div>
+                <div style="font-family:var(--font-mono);font-size:0.9rem;color:var(--purple);" id="p2-lot-seq">—</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);padding:10px;">
+                <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:3px;">สถานะ</div>
+                <div id="p2-lot-status" style="font-size:0.9rem;color:var(--green);">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Google Sheets Mock -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><div class="card-icon icon-green">📊</div>Google Sheets — ฐานข้อมูล</div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">อัปเดตอัตโนมัติ</div>
+            </div>
+            <div class="sheets-wrapper">
+              <div class="sheets-topbar">
+                <span class="sheets-icon">📗</span>
+                <span class="sheets-name">คลังสินค้า WH-A — Inbound Records</span>
+              </div>
+              <div class="sheets-tabs">
+                <div class="sheets-tab active">Inbound_Log</div>
+                <div class="sheets-tab">Inventory</div>
+                <div class="sheets-tab">Suppliers</div>
+              </div>
+              <div class="sheets-grid-wrapper">
+                <table class="sheets-grid">
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th>A — Lot ID</th>
+                      <th>B — Mat.Code</th>
+                      <th>C — ชื่อวัตถุดิบ</th>
+                      <th>D — จำนวน</th>
+                      <th>E — หน่วย</th>
+                      <th>F — Supplier</th>
+                      <th>G — วันที่รับ</th>
+                      <th>H — สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sheets-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Label Preview -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><div class="card-icon icon-amber">🏷️</div>ตัวอย่าง Label วัตถุดิบ</div>
+              <button class="btn btn-warning" style="font-size:0.78rem;padding:6px 12px;" onclick="Phase2.printLabel()" id="print-btn" disabled>🖨️ พิมพ์ Label</button>
+            </div>
+
+            <!-- Label Preview -->
+            <div style="display:flex;justify-content:center;margin-bottom:16px;">
+              <div class="label-preview" id="label-preview">
+                <div style="text-align:center;color:#999;padding:32px 0;font-size:0.85rem;">
+                  กด "สร้าง Lot ใหม่" เพื่อสร้าง Label
+                </div>
+              </div>
+            </div>
+
+            <!-- Print Animation -->
+            <div id="print-animation" style="display:none;">
+              <div style="background:rgba(0,0,0,0.3);border-radius:var(--radius-md);padding:20px;text-align:center;">
+                <div style="font-size:2rem;margin-bottom:8px;animation:float 0.5s ease-in-out infinite;">🖨️</div>
+                <div style="font-size:0.85rem;color:var(--text-secondary);">กำลังส่งข้อมูลไปยัง Thermal Printer...</div>
+                <div class="progress-bar-wrapper" style="margin-top:12px;">
+                  <div class="progress-bar-fill" id="print-progress" style="width:0%;background:linear-gradient(90deg,#FFB74D,#FF8F00);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Material Info Form -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><div class="card-icon icon-blue">📝</div>ข้อมูลวัตถุดิบ</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;" id="p2-form">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="font-size:0.75rem;color:var(--text-muted);display:block;margin-bottom:4px;">รหัสวัตถุดิบ</label>
+                  <input id="f-matcode" type="text" value="RM-0042" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text-primary);font-family:var(--font-mono);font-size:0.85rem;" />
+                </div>
+                <div>
+                  <label style="font-size:0.75rem;color:var(--text-muted);display:block;margin-bottom:4px;">จำนวน</label>
+                  <input id="f-qty" type="number" value="500" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text-primary);font-family:var(--font-mono);font-size:0.85rem;" />
+                </div>
+              </div>
+              <div>
+                <label style="font-size:0.75rem;color:var(--text-muted);display:block;margin-bottom:4px;">ชื่อวัตถุดิบ</label>
+                <input id="f-matname" type="text" value="แป้งมันสำปะหลัง" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text-primary);font-family:var(--font-thai);font-size:0.85rem;" />
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="font-size:0.75rem;color:var(--text-muted);display:block;margin-bottom:4px;">หน่วย</label>
+                  <select id="f-unit" style="width:100%;background:rgba(10,15,26,0.9);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text-primary);font-family:var(--font-thai);font-size:0.85rem;">
+                    <option>กก.</option>
+                    <option>ลิตร</option>
+                    <option>ใบ</option>
+                    <option>ถุง</option>
+                    <option>กล่อง</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.75rem;color:var(--text-muted);display:block;margin-bottom:4px;">Supplier</label>
+                  <select id="f-supplier" style="width:100%;background:rgba(10,15,26,0.9);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text-primary);font-family:var(--font-thai);font-size:0.85rem;">
+                    <option>บจก. ไทยแสตช์</option>
+                    <option>บจก. สยามออยล์</option>
+                    <option>บจก. ไทยแพ็คกิ้ง</option>
+                    <option>บจก. เคมีภัณฑ์ไทย</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-success" onclick="Phase2.generateNew()">✨ สร้าง Lot ID และ Label</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 3 PAGE ===== -->
+  <div id="page-phase3" class="page">
+    <div class="container">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-badge badge-amber">📍 ขั้นตอนที่ 3</div>
+          <h1 class="page-title">จัดเก็บเข้าพื้นที่ (Putaway)</h1>
+          <p class="page-subtitle">สแกน QR Code บนสินค้าและชั้นวาง เพื่อบันทึก Location แบบ Real-time</p>
+        </div>
+        <button class="btn btn-warning" onclick="Phase3.reset()">🔄 รีเซ็ตการสาธิต</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start;">
+        <!-- Warehouse Map -->
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <div class="card-title"><div class="card-icon icon-amber">🗺️</div>แผนผังคลังสินค้า WH-A</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:5px;font-size:0.72rem;color:var(--text-muted);">
+                  <div style="width:10px;height:10px;border-radius:2px;background:rgba(79,195,247,0.3);border:1px solid var(--blue);"></div>มีสินค้า
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:0.72rem;color:var(--text-muted);">
+                  <div style="width:10px;height:10px;border-radius:2px;background:rgba(255,183,77,0.2);border:1px solid var(--amber);"></div>กำลังสแกน
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:0.72rem;color:var(--text-muted);">
+                  <div style="width:10px;height:10px;border-radius:2px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);"></div>ว่าง
+                </div>
+              </div>
+            </div>
+            <div class="warehouse-map-wrapper">
+              <div class="warehouse-map" id="warehouse-map"></div>
+            </div>
+            <!-- Config Note -->
+            <div style="margin-top:12px;padding:10px 14px;background:rgba(79,195,247,0.05);border:1px solid rgba(79,195,247,0.1);border-radius:var(--radius-sm);font-size:0.78rem;color:var(--text-muted);">
+              💡 <strong style="color:var(--blue);">ปรับแต่งได้:</strong> แก้ไขไฟล์ <code style="background:rgba(0,0,0,0.3);padding:2px 5px;border-radius:3px;font-family:var(--font-mono);">warehouse-config.js</code> เพื่อเพิ่ม/ลด Zone และ Rack ตามโครงสร้างคลังจริง
+            </div>
+          </div>
+
+          <!-- Inventory Table -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><div class="card-icon icon-blue">📋</div>สต็อกสินค้าปัจจุบัน (Real-time)</div>
+              <div style="font-size:0.72rem;color:var(--text-muted);" id="inv-count">กำลังโหลด...</div>
+            </div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Lot ID</th>
+                    <th>รหัสสินค้า</th>
+                    <th>ชื่อ</th>
+                    <th>Location</th>
+                    <th>จำนวน</th>
+                    <th>สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody id="inv-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Scan Panel -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- Pending Lot -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><div class="card-icon icon-amber">📦</div>Lot รอจัดเก็บ</div>
+            </div>
+            <div id="pending-lot-display" style="text-align:center;padding:16px 0;">
+              <div style="font-size:2rem;margin-bottom:8px;">📦</div>
+              <div style="font-size:0.85rem;color:var(--text-secondary);">ยังไม่มี Lot รอจัดเก็บ</div>
+              <div style="margin-top:12px;">
+                <button class="btn btn-outline" onclick="Phase3.loadPendingLot()">⬇️ โหลด Lot จากขั้นตอนที่ 2</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Double Scan Panel -->
+          <div class="scan-panel" id="scan-panel">
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary);margin-bottom:14px;">📲 Double Scan — สแกนทีละขั้น</div>
+
+            <!-- Scan 1 -->
+            <div class="scan-step" id="scan-step-1" data-state="waiting">
+              <div class="scan-step-num">1</div>
+              <div style="flex:1;">
+                <div class="scan-step-title">สแกน QR สินค้า</div>
+                <div class="scan-step-desc">สแกน QR Code บน Label วัตถุดิบ</div>
+                <div class="scan-result" id="scan1-result" style="display:none;"></div>
+              </div>
+              <button class="btn btn-ghost" style="font-size:0.78rem;padding:6px 10px;" onclick="Phase3.scan1()" id="scan1-btn">📷 สแกน</button>
+            </div>
+
+            <!-- Scan 2 -->
+            <div class="scan-step" id="scan-step-2" data-state="waiting">
+              <div class="scan-step-num">2</div>
+              <div style="flex:1;">
+                <div class="scan-step-title">สแกน QR ชั้นวาง</div>
+                <div class="scan-step-desc">สแกน QR Code ที่แปะบนชั้นวาง</div>
+                <div class="scan-result" id="scan2-result" style="display:none;"></div>
+              </div>
+              <button class="btn btn-ghost" style="font-size:0.78rem;padding:6px 10px;" onclick="Phase3.scan2()" id="scan2-btn" disabled>📷 สแกน</button>
+            </div>
+
+            <!-- Confirm -->
+            <button class="btn btn-success" style="width:100%;margin-top:8px;justify-content:center;" onclick="Phase3.confirmPutaway()" id="putaway-confirm-btn" disabled>
+              ✅ ยืนยัน Putaway
+            </button>
+
+            <!-- Location Selector -->
+            <div style="margin-top:14px;padding:12px;background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">เลือก Location เป้าหมาย (จำลองการสแกน):</div>
+              <select id="location-select" style="width:100%;background:rgba(10,15,26,0.9);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text-primary);font-family:var(--font-mono);font-size:0.8rem;margin-bottom:8px;">
+                <option value="">— เลือก Location —</option>
+              </select>
+              <div id="location-info" style="font-size:0.75rem;color:var(--text-muted);"></div>
+            </div>
+          </div>
+
+          <!-- Scan Log -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><div class="card-icon icon-green">📝</div>บันทึกการสแกน</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;" id="scan-log"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ARCH PAGE ===== -->
+  <div id="page-arch" class="page">
+    <div class="container">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-badge badge-red">🛠️ Architecture</div>
+          <h1 class="page-title">Tech Stack และสถาปัตยกรรมระบบ</h1>
+          <p class="page-subtitle">ภาพรวมเครื่องมือและการเชื่อมต่อระหว่างส่วนต่าง ๆ ของระบบ IMS</p>
+        </div>
+      </div>
+
+      <!-- Architecture Diagram -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+          <div class="card-title"><div class="card-icon icon-red">🔗</div>แผนผังสถาปัตยกรรมระบบ</div>
+        </div>
+        <div style="padding:16px 0;">
+          <!-- Layer 1: Frontend -->
+          <div style="text-align:center;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">🖥️ Frontend Layer — ฝั่งพนักงาน</div>
+          <div class="arch-row">
+            <div class="arch-node" style="border-color:rgba(0,185,0,0.3);">
+              <div class="arch-node-icon">💬</div>
+              <div class="arch-node-label">LINE OA</div>
+              <div class="arch-node-sub">รับ-ส่งรูปภาพ<br/>Flex Message</div>
+            </div>
+            <div class="arch-arrow">|</div>
+            <div class="arch-node" style="border-color:rgba(79,195,247,0.3);">
+              <div class="arch-node-icon">📱</div>
+              <div class="arch-node-label">Mobile Web App</div>
+              <div class="arch-node-sub">สแกน QR Code<br/>Putaway UI</div>
+            </div>
+            <div class="arch-arrow">|</div>
+            <div class="arch-node" style="border-color:rgba(255,183,77,0.3);">
+              <div class="arch-node-icon">🖨️</div>
+              <div class="arch-node-label">Thermal Printer</div>
+              <div class="arch-node-sub">พิมพ์ Label<br/>สติ๊กเกอร์ QR</div>
+            </div>
+          </div>
+
+          <div class="flow-arrow" style="font-size:1.5rem;">↕️</div>
+
+          <!-- Layer 2: Backend -->
+          <div style="text-align:center;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">⚙️ Backend Layer — ระบบหลังบ้าน</div>
+          <div class="arch-row">
+            <div class="arch-node" style="border-color:rgba(255,152,0,0.3);">
+              <div class="arch-node-icon">⚙️</div>
+              <div class="arch-node-label">Google Apps Script</div>
+              <div class="arch-node-sub">Webhook Handler<br/>Business Logic<br/>API Orchestrator</div>
+            </div>
+          </div>
+
+          <div class="flow-arrow" style="font-size:1.5rem;">↕️</div>
+
+          <!-- Layer 3: AI -->
+          <div style="text-align:center;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">🤖 AI & Processing Layer</div>
+          <div class="arch-row">
+            <div class="arch-node" style="border-color:rgba(79,195,247,0.3);">
+              <div class="arch-node-icon">👁️</div>
+              <div class="arch-node-label">Cloud Vision API</div>
+              <div class="arch-node-sub">OCR — อ่านตัวหนังสือ<br/>จากรูปภาพ</div>
+            </div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node" style="border-color:rgba(171,71,188,0.3);">
+              <div class="arch-node-icon">🤖</div>
+              <div class="arch-node-label">Gemini API</div>
+              <div class="arch-node-sub">จัดระเบียบข้อมูล<br/>Structured Extraction</div>
+            </div>
+          </div>
+
+          <div class="flow-arrow" style="font-size:1.5rem;">↕️</div>
+
+          <!-- Layer 4: Database -->
+          <div style="text-align:center;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">🗄️ Database Layer</div>
+          <div class="arch-row">
+            <div class="arch-node" style="border-color:rgba(102,187,106,0.3);">
+              <div class="arch-node-icon">📊</div>
+              <div class="arch-node-label">Google Sheets</div>
+              <div class="arch-node-sub">Inbound Log<br/>Inventory Master</div>
+            </div>
+            <div class="arch-arrow">|</div>
+            <div class="arch-node" style="border-color:rgba(79,195,247,0.3);">
+              <div class="arch-node-icon">🗄️</div>
+              <div class="arch-node-label">MySQL / ERP</div>
+              <div class="arch-node-sub">ระบบ ERP องค์กร<br/>(Optional Integration)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech Cards -->
+      <div class="grid-auto">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(0,185,0,0.1);">💬</div>LINE OA + Messaging API</div></div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">ช่องทางหลักสำหรับพนักงาน ส่งรูปใบส่งของผ่าน LINE ที่คุ้นเคยอยู่แล้ว ไม่ต้องติดตั้ง App เพิ่มเติม</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="table-tag tag-green">Webhook</span><span class="table-tag tag-green">Flex Message</span><span class="table-tag tag-green">ไม่ต้องติดตั้ง App</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><div class="card-icon icon-amber">⚙️</div>Google Apps Script (GAS)</div></div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">Backend ที่ไม่ต้องดูแล Server ทำงานบน Google Cloud ฟรี รับ Webhook จาก LINE และเชื่อมต่อ API ต่าง ๆ</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="table-tag tag-amber">Serverless</span><span class="table-tag tag-amber">ฟรีใช้งาน</span><span class="table-tag tag-amber">Google Cloud</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><div class="card-icon icon-blue">👁️</div>Google Cloud Vision API</div></div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">อ่านตัวหนังสือจากรูปภาพ (OCR) รองรับทั้งภาษาไทยและอังกฤษ แม่นยำสูงแม้รูปไม่สมบูรณ์แบบ</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="table-tag tag-blue">OCR</span><span class="table-tag tag-blue">รองรับภาษาไทย</span><span class="table-tag tag-blue">AI-Powered</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><div class="card-icon icon-purple">🤖</div>Gemini API</div></div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">แปลงข้อความดิบจาก OCR ให้เป็นข้อมูลโครงสร้าง (JSON) ได้แม้เอกสารแต่ละ Supplier จะมีรูปแบบต่างกัน</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="table-tag" style="background:var(--purple-dim);color:var(--purple);">LLM</span><span class="table-tag" style="background:var(--purple-dim);color:var(--purple);">Structured Output</span><span class="table-tag" style="background:var(--purple-dim);color:var(--purple);">Multi-format</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><div class="card-icon icon-green">📊</div>Google Sheets</div></div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">ฐานข้อมูลที่ทีมงานเข้าถึงง่าย เห็นข้อมูลแบบ Real-time สามารถ Export รายงานได้ทันที</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="table-tag tag-green">Real-time</span><span class="table-tag tag-green">ทีมเข้าถึงได้</span><span class="table-tag tag-green">Export ง่าย</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><div class="card-icon icon-amber">📱</div>Mobile Web App + QR Scanner</div></div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">ใช้สำหรับขั้นตอน Putaway — พนักงานสแกน QR Code ผ่านกล้องมือถือ ไม่ต้องใช้เครื่องสแกนแยก</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="table-tag tag-amber">Web-based</span><span class="table-tag tag-amber">QR Scanner</span><span class="table-tag tag-amber">Real-time Update</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ==================== TOAST CONTAINER ==================== -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script src="warehouse-config.js"></script>
+<script src="phase1.js"></script>
+<script src="phase2.js"></script>
+<script src="phase3.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
